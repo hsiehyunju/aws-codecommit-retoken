@@ -38,7 +38,7 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "com.yourorg.retoken.AppKt"
+    mainClass = "com.yuneer.retoken.AppKt"
 }
 
 tasks.named<Test>("test") {
