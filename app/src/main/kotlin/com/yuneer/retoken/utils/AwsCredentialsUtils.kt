@@ -52,8 +52,22 @@ object AwsCredentialsUtils {
     }
 
     private fun configureGitCredentialHelper(profileName: String) {
+
+        runCatching {
+            CommandUtils.run(
+                "git", "config", "--global",
+                "--unset-all", "credential.helper"
+            )
+        }
+
         CommandUtils.run(
             "git", "config", "--global",
+            "--add", "credential.helper", ""
+        )
+
+        CommandUtils.run(
+            "git", "config", "--global",
+            "--add",
             "credential.helper",
             "!aws codecommit credential-helper --profile $profileName \$@"
         )
