@@ -25,6 +25,8 @@ data class CliArgs(
             )
         }
     }
+
+    fun getProfile(isTemporaryCredentials: Boolean): String = if (isTemporaryCredentials) "${profile}-tmp" else profile
 }
 
 private fun Map<String, String>.required(name: String): String {
