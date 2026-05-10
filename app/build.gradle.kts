@@ -8,10 +8,14 @@
 plugins {
     // Apply the org.jetbrains.kotlin.jvm Plugin to add support for Kotlin.
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.shadow)
 
     // Apply the application plugin to add support for building a CLI application in Java.
     application
 }
+
+version = rootProject.version
 
 repositories {
     // Use Maven Central for resolving dependencies.
@@ -26,6 +30,8 @@ dependencies {
 
     // This dependency is used by the application.
     implementation(libs.guava)
+    implementation(libs.otp.java)
+    implementation(libs.kotlinx.serialization.json)
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -37,10 +43,22 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "com.yourorg.retoken.AppKt"
+    mainClass = "com.yuneer.retoken.AppKt"
+    applicationName = "codecommit-retoken"
 }
 
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+}
+
+tasks.named<Jar>("shadowJar") {
+    archiveBaseName = application.applicationName
+    archiveVersion = project.version.toString()
+    archiveClassifier = "all"
+
+    manifest {
+        attributes["Main-Class"] = application.mainClass.get()
+        attributes["Implementation-Version"] = project.version
+    }
 }

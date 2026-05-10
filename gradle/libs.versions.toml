@@ -4,10 +4,18 @@
 [versions]
 guava = "33.5.0-jre"
 junit-jupiter = "6.0.1"
+otp-java = "2.1.0"
+kotlin = "2.3.20"
+kotlinx-serialization-json = "1.9.0"
+shadow = "9.4.1"
 
 [libraries]
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
+otp-java = { module = "com.github.bastiaanjansen:otp-java", version.ref = "otp-java" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
 
 [plugins]
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version = "2.3.20" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
