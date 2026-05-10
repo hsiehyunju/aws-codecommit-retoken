@@ -3,13 +3,35 @@
  */
 package com.yuneer.retoken
 
+import com.yuneer.retoken.models.CliArgs
+import com.yuneer.retoken.utils.AwsCredentialsUtils
+import com.yuneer.retoken.utils.EnvCheckUtils
+import kotlin.system.exitProcess
+
 class App {
-    val greeting: String
-        get() {
-            return "Hello World!"
-        }
+    fun run(cliArgs: CliArgs): String {
+        return AwsCredentialsUtils.getAwsCredentials(cliArgs)
+    }
 }
 
-fun main() {
-    println(App().greeting)
+fun main(args: Array<String>) {
+
+    runCatching {
+        EnvCheckUtils.check()
+    }.getOrElse { error ->
+        System.err.println(error.message)
+        exitProcess(1)
+    }
+
+    val cliArgs = runCatching {
+        CliArgs.create(args)
+    }.getOrElse { error ->
+        System.err.println(error.message)
+        System.err.println("Usage: retoken --id <account-id> --access-key <access-key> --secret-key <secret-key>")
+        exitProcess(1)
+    }
+
+    val result = App().run(cliArgs)
+
+    println(result)
 }

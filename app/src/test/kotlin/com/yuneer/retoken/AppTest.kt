@@ -3,32 +3,51 @@
  */
 package com.yuneer.retoken
 
-import org.junit.jupiter.api.Assertions.assertNotNull
+import com.yuneer.retoken.models.CliArgs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 class AppTest {
     @Test
-    fun appHasAGreeting() {
-        val classUnderTest = App()
-        assertNotNull(classUnderTest.greeting, "app should have a greeting")
-    }
+    fun parsesRequiredArguments() {
+        val options = CliArgs.create(
+            arrayOf(
+                "--id", "123456789012",
+                "--access-key", "access",
+                "--secret-key", "secret",
+            )
+        )
 
-    @Test
-    fun parsesKeyAndIdArguments() {
-        val options = parseCliArgs(arrayOf("--key", "asdfsda", "--id", "djksadjaslk"))
-
-        assertEquals("asdfsda", options.accessKey)
-        assertEquals("djksadjaslk", options.id)
+        assertEquals("123456789012", options.id)
+        assertEquals("access", options.accessKey)
+        assertEquals("secret", options.secretKey)
+        assertEquals("ap-northeast-1", options.region)
+        assertEquals("auto-profile", options.profile)
     }
 
     @Test
     fun rejectsMissingRequiredArguments() {
         val error = assertThrows(IllegalArgumentException::class.java) {
-            parseCliArgs(arrayOf("--key", "asdfsda"))
+            CliArgs.create(arrayOf("--access-key", "access"))
         }
 
         assertEquals("Missing required argument: --id", error.message)
+    }
+
+    @Test
+    fun buildsTemporaryProfileName() {
+        val cliArgs = CliArgs(
+            id = "123456789012",
+            region = "ap-northeast-1",
+            accessKey = "access",
+            secretKey = "secret",
+            profile = "default",
+            mfaUser = null,
+            mfaSecret = null,
+        )
+
+        assertEquals("default", cliArgs.getProfile(isTemporaryCredentials = false))
+        assertEquals("default-tmp", cliArgs.getProfile(isTemporaryCredentials = true))
     }
 }
